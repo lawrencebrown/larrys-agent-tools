@@ -50,6 +50,7 @@ Follow these rules in all interface work. A rule changes only when the user says
 - Do not use a triangle toggle arrow to hide content, forms or controls. Show the content. If it must be hidden, use a plain text button that says what it shows.
 - Do not draw a horizontal line beside a label, title or header. Let space separate the sections.
 - Do not use the browser’s native select dropdown or its default arrow. Use a styled dropdown, like the shadcn Select (ui.shadcn.com/docs/components/base/select): a button that shows the current value with a small chevron from the project’s icon set, opening a floating list of options with a check beside the selected one. Build it on an accessible headless library (such as Base UI, Radix or React Aria) so the keyboard and screen readers work. Do not build the behaviour from scratch.
+- Place a dropdown’s chevron inside the trigger, at its right edge, centred vertically. Inset it from the right edge by the same amount as the text is inset from the left. Lay it out with flexbox as part of the button (value on the left, chevron pushed right), not as a background image or an absolutely positioned guess. Keep space for it so long values never run under it. Check it at every size the trigger can take.
 - Do not ship a default sidebar menu. Use a plain text list. Mark the current page with darker text and a light background.
 - Do not use pill-shaped buttons. Use a small corner radius.
 - Do not put more than one primary button on a screen. Make one action primary. Make the others plain.
