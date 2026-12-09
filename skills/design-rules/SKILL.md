@@ -7,13 +7,24 @@ description: Rules for any user interface work. Use before you design, build, re
 
 Follow these rules in all interface work. A rule changes only when the user says so for this task.
 
+## How to work
+
+The first version should look like a strong wireframe: good bones, little decoration. The user then adds the look on purpose, step by step.
+
+- Before you build, list the decisions that shape the look, with your suggested default for each. Ask the user to confirm or change them. Typical decisions are the typeface, whether colour is allowed yet, and how to show categories such as status, priority and tags.
+- Ask once, in one message, at the start. Do not stop the build for each small choice. Pick the plain default and note it.
+- When people need to tell items apart at a glance (an urgent ticket from a normal one, an error from a success), do not leave them as the same grey text. Suggest the lightest fix that works, in this order: position and grouping, text shade and size, an icon from the project’s set, then colour once colour is allowed. Ask before you add colour or chips.
+- Build only what the user asked for. Do not add pages, navigation items, “coming soon” items, features, stats or sections nobody asked for. If something seems missing, list it as a suggestion when you finish.
+- Write your design decisions in a short `DESIGN.md` in the project: typeface, type scale, text greys, spacing scale, corner radius and breakpoints. Follow it on every screen.
+- Before you say you are done, click through every screen at phone, tablet and desktop widths. Check that every button and link does something, and fix what is broken.
+
 ## Don'ts
 
 ### Copy
 - Do not add microcopy (helper text, taglines, filler). Use only the text the user gave or the interface needs.
 - Do not write marketing filler such as “Supercharge your workflow” or “Powered by AI”. Say the specific thing. If a sentence could sit on any other product, cut it.
 - Do not pack screens with text and extra detail. Show the few facts the person needs. Put the rest one step away.
-- Do not invent testimonials, quotes or results. Leave them out until real ones exist.
+- Do not invent testimonials, quotes, ratings, customer counts, results or certifications (such as SOC 2 or GDPR). Leave them out until the user gives real ones.
 
 ### Type
 - Do not use bold or heavy font weights. Use regular weight and show hierarchy with shades from black to dark grey.
@@ -64,8 +75,34 @@ Follow these rules in all interface work. A rule changes only when the user says
 
 ## Do's
 
-### Shape
-- Use one spacing scale, for example multiples of 8px. Keep padding equal on all sides of a card.
+### Layout and spacing
+- Use an 8px grid. Every space, size and position is a multiple of 8. Use 4px only for small gaps inside a component, such as between an icon and its label.
+- Use this spacing scale: 4, 8, 16, 24, 32, 48, 64. Do not use other values.
+- Put more space between groups than inside them, so the grouping is clear without lines or boxes.
+- Keep padding equal on all sides of a card or panel.
+- Align everything to a few shared left edges. Labels, fields, headings and buttons in one column start at the same x position. Check it by eye at the end.
+- Use the same page margins and the same content left edge on every screen of the app. Do not centre one screen and left-align the next.
+- Give controls that sit in a row the same height: inputs, dropdowns and buttons. Use 32px or 40px.
+- Keep text lines between 45 and 75 characters long.
+- In lists and tables, give icons, avatars, times and trailing actions fixed-width slots so they line up from row to row. Right-align numbers and times.
+- Sort lists in the order people expect, usually newest first, unless the user says otherwise.
+- Fit a toolbar or filter bar on one line at desktop width. If it does not fit, move the less-used filters into one “Filters” menu. Do not let it wrap.
+- Hide behind “advanced” only settings that most people really will not change. Show everything the user named as a main setting.
+
+### Hierarchy
+- Show hierarchy without bold or colour, using in this order: position, space, size and text shade.
+- Use a type scale with clear steps: 12, 14, 16, 20 and 24px. Use three or four sizes per screen. Give each screen one title.
+- Use three text greys: one for primary text (near black), one for secondary text and one for the quietest text. The quietest grey must still meet WCAG AA contrast (no lighter than #767676 on white).
+- In each row of a list, make the most important item the darkest and put it first.
+
+### Responsive
+- Design for three widths and check all three: phone (375px), tablet (768px) and desktop (1280px). Nothing may scroll sideways at 320px.
+- Use fluid widths (percentages, fr units, minmax) with a maximum width. Do not set fixed pixel widths on layout areas.
+- On a phone, turn a list beside a detail panel into two steps: the list, then the detail as its own screen with a back button.
+- Below tablet width, move the sidebar into a menu opened from a top bar.
+- On a phone, stack table rows into short blocks, or let the table scroll inside its own box. Do not let the page scroll sideways.
+- Make touch targets at least 44px. Use 16px text in inputs on phones, so iOS does not zoom in.
+- Do not remove features on small screens. Reflow them.
 
 ### States
 - Design the empty, loading, error and success states for every list, form and chart. Say what happened and what to do next.
