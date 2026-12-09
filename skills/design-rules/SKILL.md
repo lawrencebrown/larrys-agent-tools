@@ -25,6 +25,7 @@ Ask once. Do not stop again for small choices: pick the plain default and note i
 
 ### While you build
 - When people need to tell items apart at a glance, do not leave them as the same grey text. Use what the user chose in question 4. If they chose nothing, use the lightest fix that works, in this order: position and grouping, text shade and size, then an icon from the project’s set.
+- Delete starter template files (sample pages, logos, demo styles) that the project does not use.
 - Build only what the user asked for. Do not add pages, navigation items, “coming soon” items, features, stats or sections nobody asked for. If something seems missing, list it as a suggestion when you finish.
 - Write your design decisions and the user’s answers in a short `DESIGN.md` in the project: typeface, type scale, text greys, spacing scale, corner radius, breakpoints, and how categories look. Follow it on every screen.
 - When you finish, work through “Before you finish” at the end of this file.
@@ -98,6 +99,10 @@ Ask once. Do not stop again for small choices: pick the plain default and note i
 - In lists and tables, give icons, avatars, times and trailing actions fixed-width slots so they line up from row to row. Right-align numbers and times.
 - Sort lists in the order people expect, usually newest first, unless the user says otherwise.
 - Fit a toolbar or filter bar on one line at desktop width. If it does not fit, move the less-used filters into one “Filters” menu. Do not let it wrap.
+- Fit a row of actions (buttons and dropdowns) on one line at desktop width. If it does not fit, make the panel wider or move the less-used actions into one “More” menu.
+- Give every dropdown a visible label that says what it changes. Its current value alone, such as “Unassigned” or “Urgent”, is not a label.
+- Put the header and the content in the same container, so they share the same left and right edges. Do not push a narrow column to one side and leave the rest of the screen empty.
+- Line up the visible icon or checkbox with the content edge, not its tap area. Let the tap area reach past the edge (for example with a negative margin).
 - Hide behind “advanced” only settings that most people really will not change. Show everything the user named as a main setting.
 
 ### Hierarchy
@@ -119,6 +124,7 @@ Ask once. Do not stop again for small choices: pick the plain default and note i
 - Design the empty, loading, error and success states for every list, form and chart. Say what happened and what to do next.
 - Make every control reachable with the keyboard, with a visible focus ring.
 - Keep the layout still when data loads or changes. Reserve space for content that is still loading.
+- Keep every part of the screen in step. When filters or search hide the item open in a detail panel, close the panel or show the empty state there too.
 
 ### Principles
 - Remove anything you cannot defend. AI adds things. Good interfaces come from taking them away.
@@ -131,7 +137,7 @@ Do every step. Fix what fails before you say you are done.
 1. Run the design checker on every screen, at 1280px wide and again at 375px wide. Get it from https://raw.githubusercontent.com/lawrencebrown/larrys-agent-tools/main/tools/design-check/design-check.js and run it in the page (the browser console, your browser tool, or Playwright’s `page.evaluate`). First set `window.DESIGN_CHECK_OPTIONS` to match your `DESIGN.md`, for example `{ sizes: [12, 14, 16, 20, 24], colour: false, chips: false }`. Fix every problem it lists, or tell the user why one should stay.
 2. Look at every screen at 375px, 768px and 1280px. On a phone the sidebar is a menu and a list with a detail panel becomes two steps. Nothing is squeezed or scrolls sideways.
 3. Check that every list is in the expected order, usually newest first.
-4. Click every button and link. Each one does something.
+4. Click every button and link. Each one does something. Open an item, then filter or search until nothing matches, and check that no part of the screen still shows the old item.
 5. Check that the items the user wanted to stand out (question 4) do stand out.
 6. Check that `DESIGN.md` exists and matches what you built.
 7. Tell the user what you checked, and list any default you chose without asking.

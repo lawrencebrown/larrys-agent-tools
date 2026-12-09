@@ -68,7 +68,7 @@
     if (!o.chips && rad > 0 && rad >= r.height / 2 - 1 && r.width > r.height * 1.3 && r.height <= 40) add('Components: pill or chip', e);
     const bl = parseFloat(s.borderLeftWidth);
     if (bl >= 2 && bl > parseFloat(s.borderTopWidth) && bl > parseFloat(s.borderRightWidth)) add('Layout: left accent stripe', e, bl + 'px');
-    if (e.tagName === 'SELECT') add('Components: native select', e);
+    if (e.tagName === 'SELECT' && r.width > 2 && r.height > 2 && !e.closest('[aria-hidden="true"]')) add('Components: native select', e); // headless libraries hide a 1px native select for forms
     if (e.tagName === 'DETAILS' || e.tagName === 'SUMMARY') add('Components: triangle toggle (details/summary)', e);
     if (e.tagName === 'BUTTON' || e.getAttribute('role') === 'button' || e.tagName === 'A') {
       const hasIcon = e.querySelector('svg, img, i');
