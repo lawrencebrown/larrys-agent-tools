@@ -10,7 +10,11 @@ A baseline set of prompts, skills, and tools for working with coding agents.
 | `CLAUDE.md` | Points Claude Code to `AGENTS.md`. |
 | `prompts/` | Reusable prompts. |
 | `skills/` | One folder for each skill. Each folder has a `SKILL.md` file. |
+| `skills/design-rules/` | Rules for all interface work, so a first version has good bones and no AI design slop. |
+| `skills/learn-from-corrections/` | Turns the corrections you give agents into lasting rules, in the one place the next agent will read them. |
 | `tools/` | Scripts and small tools. |
+| `tools/design-check/` | Checks a page in the browser against the design rules. |
+| `tools/find-corrections/` | Lists messages in your Claude Code and Codex chats where you corrected an agent. |
 
 ## How to use it
 
