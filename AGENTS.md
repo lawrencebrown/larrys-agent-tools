@@ -1,5 +1,8 @@
 # Agent baseline
 
+## Design rules
+Before any interface work (designing, building, restyling or reviewing a screen, page or component), read `skills/design-rules/SKILL.md` and follow it.
+
 ## Task tracking with Beads
 Use Beads (`bd`) to track all work. Do not use Markdown TODO lists or other trackers.
 

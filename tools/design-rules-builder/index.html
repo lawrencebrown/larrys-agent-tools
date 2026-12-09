@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design rules builder</title>
+<meta name="claude:search" content="A working tool for auditing interface design rules. Each rule shows a rendered example of what not to do beside what to do instead, with ban, allow and undecided choices and notes. The chosen rules build a SKILL.md file for coding agents, ready to copy. Like a recipe builder or checklist for an anti-slop design guide.">
+<style>
+/* VOICE work tool, calm and plain, built to follow the rules it lists
+   IDEA a review sheet: each rule is a specimen pair, judged and noted
+   PICTURE the don't / instead specimen pairs, rendered live
+   COLOUR greyscale only, light and dark
+   TYPE system sans, regular weight, hierarchy by grey and size
+   LAYOUT rules list left, generated skill file right and sticky; stacked on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#141414);--panel:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#ededed);--ink2:light-dark(#555,#a8a8a8);--ink3:light-dark(#767676,#8a8a8a);--line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f0f0f0,#262626);--on:light-dark(#111,#ededed);--onink:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:400;overflow-x:clip}
+h1,h2,h3,strong,b,th{font-weight:400}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:24px max(3vw,16px) 64px}
+header{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;margin-bottom:24px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--ink2);margin:0;max-width:62ch}
+.tally{color:var(--ink2);white-space:nowrap}
+.tally span{color:var(--ink)}
+.grid{display:grid;gap:24px}
+@media(min-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 440px}.out{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:16px}
+.lab{color:var(--ink3);margin-right:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--panel)}
+.seg button{border:0;background:none;padding:0 12px;min-height:36px;border-radius:6px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.seg button:hover:not([aria-pressed=true]){background:var(--soft)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cat{margin:32px 0 12px;font-size:20px;color:var(--ink)}
+.cat small{font-size:15px;color:var(--ink3);margin-left:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:12px}
+.card[data-d=drop]{opacity:.55}
+.rt{font-size:17px;margin:0}
+.in{color:var(--ink2);margin:4px 0 0}
+.src{color:var(--ink3);font-size:13px;margin:8px 0 0}
+.flag{color:var(--ink);font-size:13px;margin:8px 0 0;padding:8px 12px;background:var(--soft);border-radius:6px}
+.pair{display:grid;gap:12px;margin-top:16px}
+@media(min-width:640px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cap{font-size:13px;color:var(--ink3);margin:0 0 6px}
+.stage{background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;padding:20px;min-height:132px;display:flex;align-items:center;justify-content:center;overflow:hidden;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+.stage *{font-weight:inherit}
+.stage>div{width:100%}
+.none{color:var(--ink3);font-size:13px;margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px}
+.link{border:0;background:none;padding:0 4px;min-height:36px;color:var(--ink2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+.edit{display:grid;gap:8px;margin-top:12px}
+.edit label{font-size:13px;color:var(--ink3)}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px;resize:vertical}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.outh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.outh h2{font-size:20px;margin:0}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+.btn.pri{background:var(--on);color:var(--onink);border-color:var(--on)}
+.btn:hover{background:var(--soft)}
+.btn.pri:hover{background:var(--on);opacity:.9}
+pre{overflow:auto;margin:0;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font:13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.note{color:var(--ink3);font-size:13px;margin:12px 0 0}
+.add{margin-top:32px}
+.add .card{display:grid;gap:12px}
+.empty{color:var(--ink2);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+@keyframes fadeup{0%{opacity:0;transform:translateY(8px)}30%,100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.stage *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<h1>Design rules builder</h1>
+<p class="lede">Each rule shows what to avoid beside what to do instead. Ban or allow each don’t, require or skip each do, add notes, and copy the skill file built from your choices.</p>
+</div>
+<p class="tally" id="tally"></p>
+</header>
+<div class="grid">
+<main>
+<div class="bar">
+<div><span class="lab">Show</span><span class="seg" id="fShow"></span></div>
+<div><span class="lab">Source</span><span class="seg" id="fSrc"></span></div>
+</div>
+<div id="list"></div>
+<section class="add">
+<h2 class="cat">Add a rule</h2>
+<div class="card">
+<div class="edit"><label for="nText">Rule</label><input type="text" id="nText" placeholder="Do not use…"></div>
+<div class="edit"><label for="nInst">Instead</label><input type="text" id="nInst" placeholder="Use…"></div>
+<div><span class="lab">Kind</span><span class="seg" id="nKind"></span></div>
+<div><span class="lab">Group</span><span class="seg" id="nCat" style="flex-wrap:wrap"></span></div>
+<div><button class="btn pri" id="nAdd">Add rule</button></div>
+</div>
+</section>
+</main>
+<aside class="out" id="out">
+<div class="outh"><h2>SKILL.md</h2><div style="display:flex;gap:8px"><button class="btn" id="reset">Reset</button><button class="btn pri" id="copy">Copy</button></div></div>
+<pre id="md"></pre>
+<p class="note">Built only from rules you banned or required. Paste it into skills/design-rules/SKILL.md. Your choices and notes stay in this browser.</p>
+</aside>
+</div>
+</div>
+<script>
+{
+const ic=p=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px">${p}</svg>`;
+const I={search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'};
+const hand='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4.2c-3.8.4-6.1 3.4-5.6 6.9.6 3.6 4.4 5.2 7.4 4.1 2.6-.9 3.9-3.8 3.1-6.6-.7-2.6-3-4.3-5.4-4.1"/><path d="m14.6 15.1 5.1 5.4"/></svg>';
+const B='padding:8px 14px;border-radius:6px;border:1px solid #ccc;background:#fff;font:inherit';
+const BP='padding:8px 14px;border-radius:6px;border:1px solid #111;background:#111;color:#fff;font:inherit';
+const field=(l,h)=>`<div style="display:grid;gap:4px;max-width:260px;margin:auto"><span style="color:#333">${l}</span><input style="padding:8px;border:1px solid #ccc;border-radius:6px;font:inherit" value="you@example.com">${h||''}</div>`;
+const cats=['Copy','Type','Colour','Icons','Layout','Components','Shape','Motion','States','Principles'];
+const R=[
+{id:'microcopy',k:'dont',c:'Copy',s:'notes',t:'Do not add microcopy (helper text, taglines, filler).',i:'Use only the text the user gave or the interface needs.',
+b:field('Email','<span style="color:#888;font-size:12px">We’ll never share your email. Promise! ✨</span>'),g:field('Email')},
+{id:'filler',k:'dont',c:'Copy',s:'research',w:'Deep, Sam Vllaco',t:'Do not write marketing filler such as “Supercharge your workflow” or “Powered by AI”.',i:'Say the specific thing. If a sentence could sit on any other product, cut it.',
+b:'<div style="text-align:center"><div style="font-size:20px">Supercharge your workflow</div><div style="color:#666">The future of AI-powered productivity</div></div>',g:'<div><div style="font-size:18px">See why 9 runs failed after v41</div><div style="color:#666">7 timed out on search_docs.</div></div>'},
+{id:'packed',k:'dont',c:'Copy',s:'research',w:'sarmad, Edo',t:'Do not pack screens with text and extra detail.',i:'Show the few facts the person needs. Put the rest one step away.',
+b:'<div style="font-size:12px;color:#444;line-height:1.35"><div style="font-size:14px;color:#111">Run #2841 · search_docs · v41</div>Started 12:02:11 · Duration 4.2s · Tokens 1,204 in / 388 out · Model claude · Region eu-west · Retries 2 · Cache hit 64% · Cost $0.0031 · Trace id 8f2a…c91</div>',g:'<div><div>Run 2841 failed</div><div style="color:#666">Timed out after 4.2s</div></div>'},
+{id:'testimonials',k:'dont',c:'Copy',s:'research',w:'deva',t:'Do not invent testimonials, quotes or results.',i:'Leave them out until real ones exist.',
+b:'<div style="max-width:260px;margin:auto"><div>“This changed how our whole team works.”</div><div style="color:#888;margin-top:6px">Sarah J., Product lead</div></div>',g:'<div style="color:#888;text-align:center">No testimonial section</div>'},
+{id:'bold',k:'dont',c:'Type',s:'notes',t:'Do not use bold or heavy font weights.',i:'Use regular weight and show hierarchy with shades from black to dark grey.',
+b:'<div><div style="font-weight:800;font-size:18px">Billing</div><div style="font-weight:700">Current plan</div><div style="font-weight:600;color:#111">Pro, renews 4 January</div></div>',g:'<div><div style="font-size:18px;color:#111">Billing</div><div style="color:#444">Current plan</div><div style="color:#777">Pro, renews 4 January</div></div>'},
+{id:'serif',k:'dont',c:'Type',s:'notes',t:'Do not use serif typefaces.',i:'Use a sans-serif.',
+b:'<div style="font-family:Georgia,serif;font-size:20px">Welcome back, Sam</div>',g:'<div style="font-size:20px">Welcome back, Sam</div>'},
+{id:'italic',k:'dont',c:'Type',s:'research',w:'Claire Vo, Tyler Nishida',f:'Already covered by the serif rule. Keep it if you want agents to know this exact pattern.',t:'Do not set one word of a heading in italic serif to highlight it.',i:'Set the whole heading in one style.',
+b:'<div style="font-size:22px">Build <i style="font-family:Georgia,serif">faster</i> together</div>',g:'<div style="font-size:22px">Build faster together</div>'},
+{id:'mono',k:'dont',c:'Type',s:'notes',w:'Also raised by sarmad and David Parks',t:'Do not use monospace fonts.',i:'Use the same sans-serif as the rest of the interface.',
+b:'<div><div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;color:#777">RUN_ID · 2841</div><div>Search docs timed out</div></div>',g:'<div><div style="font-size:12px;color:#777">Run 2841</div><div>Search docs timed out</div></div>'},
+{id:'caps',k:'dont',c:'Type',s:'notes',t:'Do not use all caps or small caps.',i:'Use sentence case.',
+b:'<div style="font-size:12px;letter-spacing:.12em;color:#666">ACCOUNT SETTINGS</div>',g:'<div style="font-size:14px;color:#444">Account settings</div>'},
+{id:'bigtype',k:'dont',c:'Type',s:'research',w:'sarmad',t:'Do not use very large display type inside an interface.',i:'Keep interface headings close to body size.',
+b:'<div style="font-size:44px;line-height:1;letter-spacing:-.03em">Settings</div>',g:'<div style="font-size:20px">Settings</div>'},
+{id:'scale',k:'dont',c:'Type',s:'research',w:'Deep',t:'Do not invent font sizes, such as 12.5px or 13.5px.',i:'Write down a short type scale and use only those sizes.',
+b:'<div><div style="font-size:19px">Usage</div><div style="font-size:15.5px">This month</div><div style="font-size:13.5px">1,204 runs</div><div style="font-size:12.5px;color:#777">Updated now</div></div>',g:'<div><div style="font-size:20px">Usage</div><div style="font-size:14px">This month</div><div style="font-size:14px">1,204 runs</div><div style="font-size:12px;color:#777">Updated now</div></div>'},
+{id:'inter',k:'dont',c:'Type',s:'research',w:'Deep, GenAI',f:'This page uses the system font for now. Decide which typeface agents should use instead.',t:'Do not default to Inter.',i:'Use the typeface the project names. If it names none, ask.'},
+{id:'colour',k:'dont',c:'Colour',s:'notes',w:'Purple is also raised by Claire Vo, Deep and many others',t:'Do not choose colours.',i:'Use greyscale until the user gives you colours.',
+b:'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="'+B+';background:#6d4aff;color:#fff;border-color:#6d4aff">Upgrade</button><span style="padding:8px 12px;border-radius:6px;background:#e8fff3;color:#0a7a46">Active</span></div>',g:'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="'+BP+'">Upgrade</button><span style="padding:8px 0;color:#555">Active</span></div>'},
+{id:'glow',k:'dont',c:'Colour',s:'research',w:'Claire Vo, deva, Deep',t:'Do not use gradients, glows or glowing orbs.',i:'Use flat fills.',
+b:'<div style="text-align:center;padding:16px;border-radius:12px;background:radial-gradient(circle at 30% 20%,#a78bfa,transparent 60%),linear-gradient(135deg,#1e1b4b,#4c1d95)"><button style="'+B+';border:0;color:#fff;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 0 24px #a855f7">Get started</button></div>',g:'<div style="text-align:center"><button style="'+BP+'">Get started</button></div>'},
+{id:'glass',k:'dont',c:'Colour',s:'research',w:'deva, Deep',t:'Do not use glass (frosted, see-through) cards.',i:'Use solid surfaces.',
+b:'<div style="padding:16px;border-radius:12px;background:linear-gradient(135deg,#c4b5fd,#93c5fd)"><div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.35);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6)">Weekly report</div></div>',g:'<div style="padding:12px;border-radius:8px;background:#fff;border:1px solid #ddd">Weekly report</div>'},
+{id:'dark',k:'dont',c:'Colour',s:'research',w:'Deep, sarmad',t:'Do not make a dark theme the default.',i:'Start light. Add dark only when asked.',
+b:'<div style="background:#0b0b12;color:#ddd;padding:14px;border-radius:8px">Dashboard<div style="color:#777">3 runs today</div></div>',g:'<div style="background:#fff;color:#111;padding:14px;border-radius:8px;border:1px solid #ddd">Dashboard<div style="color:#777">3 runs today</div></div>'},
+{id:'drawicons',k:'dont',c:'Icons',s:'notes',t:'Do not draw your own icons.',i:'Use icons from an existing icon set (from its repository or package).',
+b:'<div style="display:flex;gap:16px;justify-content:center;align-items:center">'+hand+'<span>Search</span></div>',g:'<div style="display:flex;gap:16px;justify-content:center;align-items:center">'+ic(I.search)+'<span>Search</span></div>'},
+{id:'iconbtn',k:'dont',c:'Icons',s:'notes',f:'Your note ends “when they are XXXXX”. Finish the rule with Edit wording.',t:'Only add icons to buttons when ___.',i:'Otherwise use text-only buttons.',
+b:'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="'+B+'">'+ic(I.check)+' Save</button><button style="'+B+'">'+ic(I.x)+' Cancel</button><button style="'+B+'">'+ic(I.plus)+' Add</button></div>',g:'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="'+B+'">Save</button><button style="'+B+'">Cancel</button><button style="'+B+'" aria-label="Add">'+ic(I.plus)+'</button></div>'},
+{id:'iconbox',k:'dont',c:'Icons',s:'notes',t:'Do not put a border or a rounded box around icons.',i:'Show the icon on its own.',
+b:'<div style="display:flex;gap:12px;align-items:center;justify-content:center"><span style="display:grid;place-items:center;width:36px;height:36px;border:1px solid #ddd;border-radius:10px;background:#f6f6f6">'+ic(I.inbox)+'</span>Inbox</div>',g:'<div style="display:flex;gap:12px;align-items:center;justify-content:center">'+ic(I.inbox)+'Inbox</div>'},
+{id:'emoji',k:'dont',c:'Icons',s:'research',w:'Deep, deva',t:'Do not use emoji or sparkle icons as icons.',i:'Use a plain label, or an icon from the project’s set.',
+b:'<div style="display:flex;gap:8px;justify-content:center"><button style="'+B+'">✨ Generate</button><button style="'+B+'">🚀 Deploy</button></div>',g:'<div style="display:flex;gap:8px;justify-content:center"><button style="'+B+'">Generate</button><button style="'+B+'">Deploy</button></div>'},
+{id:'leftborder',k:'dont',c:'Layout',s:'research',w:'Claire Vo and many replies',t:'Do not add a coloured accent stripe on the left edge of cards, notes or quotes.',i:'Use a plain surface. Let the text carry the meaning.',
+b:'<div style="padding:12px 14px;border-left:4px solid #6d4aff;background:#f7f5ff;border-radius:4px">Tip: you can invite your team later.</div>',g:'<div style="padding:12px 14px;background:#f4f4f4;border-radius:6px">You can invite your team later.</div>'},
+{id:'nested',k:'dont',c:'Layout',s:'research',w:'GenAI',t:'Do not put cards inside cards.',i:'Use one surface and separate its parts with space.',
+b:'<div style="border:1px solid #ddd;border-radius:12px;padding:10px"><div style="color:#555;margin-bottom:6px">Project</div><div style="border:1px solid #ddd;border-radius:10px;padding:10px;box-shadow:0 2px 6px rgba(0,0,0,.08)">Owner<div style="border:1px solid #ddd;border-radius:8px;padding:6px;margin-top:6px">Sam</div></div></div>',g:'<div style="border:1px solid #ddd;border-radius:8px;padding:14px"><div style="color:#555">Project</div><div style="margin-top:12px;color:#777">Owner</div><div>Sam</div></div>'},
+{id:'trio',k:'dont',c:'Layout',s:'research',w:'deva, Deep',t:'Do not make rows of three or six identical feature cards.',i:'Use a plain list, or show the product itself.',
+b:'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px">'+['⚡ Fast','🔒 Secure','🧠 Smart'].map(x=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px 6px;text-align:center">${x}</div>`).join('')+'</div>',g:'<div style="font-size:13px;line-height:1.7"><div>Runs start in under a second</div><div style="color:#555">Data stays in your region</div><div style="color:#555">Retries failed steps for you</div></div>'},
+{id:'bento',k:'dont',c:'Layout',s:'research',w:'Claire Vo',t:'Do not use blocky bento grids.',i:'Use a simple layout that follows the content.',
+b:'<div style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:40px 40px;gap:6px"><div style="grid-row:span 2;background:#eee;border-radius:10px"></div><div style="background:#eee;border-radius:10px"></div><div style="background:#eee;border-radius:10px"></div><div style="grid-column:span 2;background:#eee;border-radius:10px"></div></div>',g:'<div style="display:grid;gap:6px"><div style="height:24px;background:#eee;border-radius:4px"></div><div style="height:24px;background:#eee;border-radius:4px;width:80%"></div><div style="height:24px;background:#eee;border-radius:4px;width:60%"></div></div>'},
+{id:'centred',k:'dont',c:'Layout',s:'research',w:'noslopUI',t:'Do not centre everything.',i:'Align text to the left. Centre only single short items.',
+b:'<div style="text-align:center"><div style="font-size:16px">Import your data</div><div style="color:#666">Connect a source to bring in your runs, traces and logs from the last 30 days.</div></div>',g:'<div><div style="font-size:16px">Import your data</div><div style="color:#666">Connect a source to bring in your runs, traces and logs from the last 30 days.</div></div>'},
+{id:'scroll',k:'dont',c:'Layout',s:'research',w:'Joe Wilson',t:'Do not put a scroll area inside another scroll area.',i:'Let the page scroll once.',
+b:'<div style="height:96px;overflow:auto;border:1px solid #ddd;border-radius:6px;padding:6px">Outer list<div style="height:56px;overflow:auto;border:1px solid #ddd;border-radius:6px;padding:6px;margin-top:6px">'+Array.from({length:8},(_,n)=>`<div>Item ${n+1}</div>`).join('')+'</div><div style="height:80px"></div></div>',g:'<div style="height:96px;overflow:auto;border:1px solid #ddd;border-radius:6px;padding:6px">'+Array.from({length:8},(_,n)=>`<div>Item ${n+1}</div>`).join('')+'</div>'},
+{id:'split',k:'dont',c:'Layout',s:'research',w:'sarmad',t:'Do not reach for a split layout by default.',i:'Use one column unless the content needs two.'},
+{id:'chips',k:'dont',c:'Components',s:'notes',t:'Do not add chips or pills.',i:'Write the values as plain text.',
+b:'<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">'+['Design','AI','Beta'].map(x=>`<span style="padding:2px 10px;border-radius:999px;background:#eee;font-size:12px">${x}</span>`).join('')+'</div>',g:'<div style="color:#555;text-align:center">Design, AI, beta</div>'},
+{id:'triangle',k:'dont',c:'Components',s:'notes',t:'Do not use a triangle toggle arrow to hide content, forms or controls.',i:'Show the content. If it must be hidden, use a plain text button that says what it shows.',
+b:'<div><div style="display:flex;gap:6px;align-items:center"><span style="font-size:10px">▶</span>Advanced options</div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span style="font-size:10px">▼</span>Notifications</div><div style="color:#666;margin-left:16px">Email me when a run fails</div></div>',g:'<div><div>Notifications</div><div style="color:#666">Email me when a run fails</div><div style="color:#444;text-decoration:underline;text-underline-offset:3px;margin-top:8px">Show advanced options</div></div>'},
+{id:'rule',k:'dont',c:'Components',s:'notes',t:'Do not draw a horizontal line beside a label, title or header.',i:'Let space separate the sections.',
+b:'<div style="display:flex;align-items:center;gap:10px;color:#555">Billing<span style="flex:1;height:1px;background:#ccc"></span></div>',g:'<div style="color:#555">Billing</div>'},
+{id:'select',k:'dont',c:'Components',s:'notes',f:'Your note says select arrows and native dropdowns are always bad. Decide what agents should use instead; the example shows one option.',t:'Do not use native select dropdowns or select arrows.',i:'Use ___.',
+b:'<div style="text-align:center"><select style="font:inherit;padding:6px"><option>Weekly</option><option>Monthly</option></select></div>',g:'<div style="display:inline-flex;border:1px solid #ccc;border-radius:6px;padding:2px;margin:auto"><span style="padding:4px 12px;background:#111;color:#fff;border-radius:4px">Weekly</span><span style="padding:4px 12px">Monthly</span></div>'},
+{id:'sidebar',k:'dont',c:'Components',s:'notes',f:'Your note says sidebar menus tend to be bad out of the box. Say what makes them bad; the example guesses.',t:'Do not ship a default sidebar menu.',i:'Use a plain text list. Mark the current page with darker text and a light background.',
+b:'<div style="display:grid;gap:4px;max-width:200px;margin:auto"><div style="font-size:10px;letter-spacing:.1em;color:#888">MAIN MENU</div><div style="display:flex;gap:8px;align-items:center;background:#6d4aff;color:#fff;border-radius:8px;padding:6px 8px">'+ic(I.home)+'Home</div><div style="display:flex;gap:8px;align-items:center;padding:6px 8px"><span style="border:1px solid #ddd;border-radius:6px;padding:2px;display:grid">'+ic(I.inbox)+'</span>Inbox<span style="margin-left:auto;background:#ef4444;color:#fff;border-radius:999px;padding:0 6px;font-size:11px">12</span></div></div>',g:'<div style="display:grid;gap:2px;max-width:200px;margin:auto"><div style="background:#f0f0f0;border-radius:6px;padding:6px 8px">Home</div><div style="padding:6px 8px;color:#555">Inbox</div><div style="padding:6px 8px;color:#555">Settings</div></div>'},
+{id:'pill',k:'dont',c:'Components',s:'research',w:'GenAI',t:'Do not use pill-shaped buttons.',i:'Use the interface’s one corner radius.',
+b:'<div style="text-align:center"><button style="'+BP+';border-radius:999px;padding:8px 20px">Continue</button></div>',g:'<div style="text-align:center"><button style="'+BP+'">Continue</button></div>'},
+{id:'primary',k:'dont',c:'Components',s:'research',w:'Deep',t:'Do not put more than one primary button on a screen.',i:'Make one action primary. Make the others plain.',
+b:'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="'+BP+'">Save</button><button style="'+BP+'">Export</button><button style="'+BP+'">Share</button></div>',g:'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="'+BP+'">Save</button><button style="'+B+'">Export</button><button style="'+B+'">Share</button></div>'},
+{id:'btnstyles',k:'dont',c:'Components',s:'research',w:'Deep',t:'Do not make many button styles.',i:'Use two: primary and plain.',
+b:'<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:12px"><button style="'+BP+'">One</button><button style="'+B+';border-radius:999px">Two</button><button style="'+B+';border:0;background:#eef">Three</button><button style="'+B+';border:2px dashed #999">Four</button><button style="'+B+';border:0;text-decoration:underline">Five</button></div>',g:'<div style="display:flex;gap:8px;justify-content:center"><button style="'+BP+'">One</button><button style="'+B+'">Two</button></div>'},
+{id:'shadcn',k:'dont',c:'Components',s:'research',w:'Deep',t:'Do not ship a component library’s default theme.',i:'Set the project’s type, spacing, radius and greys before building screens.'},
+{id:'badges',k:'dont',c:'Components',s:'research',w:'almonk',t:'Do not add badges, banners or feature tours that ask for attention.',i:'Keep the interface quiet.',
+b:'<div><div style="background:#fff7d6;padding:6px 10px;border-radius:6px;font-size:12px">🎉 New: try our AI assistant! <u>Take the tour</u></div><div style="margin-top:8px">Reports <span style="background:#ef4444;color:#fff;border-radius:999px;padding:0 6px;font-size:11px">New</span></div></div>',g:'<div>Reports</div>'},
+{id:'radius',k:'dont',c:'Shape',s:'notes',f:'Your note asks for a rule about border radius calculations. This is the usual rule; change it if you meant something else.',t:'Do not give nested corners the same radius as their container.',i:'Set the inner radius to the outer radius minus the padding between them.',
+b:'<div style="padding:8px;border-radius:16px;background:#e6e6e6;max-width:220px;margin:auto"><div style="border-radius:16px;background:#fff;padding:14px">Inner 16px</div></div>',g:'<div style="padding:8px;border-radius:16px;background:#e6e6e6;max-width:220px;margin:auto"><div style="border-radius:8px;background:#fff;padding:14px">Inner 8px</div></div>'},
+{id:'fade',k:'dont',c:'Motion',s:'research',w:'Deep',t:'Do not fade in everything, and do not default to ease-in-out.',i:'Move things only when the movement means something. Show press feedback within 100ms.',
+b:'<div style="display:grid;gap:6px">'+[0,1,2].map(n=>`<div style="height:18px;background:#e6e6e6;border-radius:4px;animation:fadeup 2.4s ease-in-out ${n*.25}s infinite">`+'</div>').join('')+'</div>',g:'<div style="display:grid;gap:6px">'+[0,1,2].map(()=>'<div style="height:18px;background:#e6e6e6;border-radius:4px"></div>').join('')+'</div>'},
+{id:'states',k:'do',c:'States',s:'research',w:'Deep',f:'This may clash with your “no microcopy” rule. Decide how much text an empty state may have.',t:'Design the empty, loading, error and success states for every list, form and chart.',i:'Say what happened and what to do next.',
+b:'<div style="color:#888;text-align:center">No data</div>',g:'<div style="text-align:center"><div>No runs yet</div><div style="color:#666">Trigger a run to see it here.</div></div>'},
+{id:'focus',k:'do',c:'States',s:'research',w:'Deep',t:'Make every control reachable with the keyboard, with a visible focus ring.',i:'',
+b:'<div style="text-align:center"><button style="'+B+';outline:none">Save</button></div>',g:'<div style="text-align:center"><button style="'+B+';outline:2px solid #111;outline-offset:2px">Save</button></div>'},
+{id:'jumps',k:'do',c:'States',s:'research',w:'Deep',t:'Keep the layout still when data loads or changes.',i:'Reserve space for content that is still loading.'},
+{id:'grid8',k:'do',c:'Shape',s:'research',w:'Deep',t:'Use one spacing scale, for example multiples of 8px. Keep padding equal on all sides of a card.',i:'',
+b:'<div style="border:1px solid #ddd;border-radius:8px;padding:6px 22px 18px 10px;max-width:220px;margin:auto">Uneven padding</div>',g:'<div style="border:1px solid #ddd;border-radius:8px;padding:16px;max-width:220px;margin:auto">Even padding</div>'},
+{id:'oneradius',k:'do',c:'Shape',s:'research',w:'Deep',t:'Use one corner radius across the interface.',i:'',
+b:'<div style="display:flex;gap:8px;justify-content:center;align-items:center"><button style="'+B+';border-radius:2px">Save</button><input style="padding:8px;border:1px solid #ccc;border-radius:12px;width:90px;font:inherit" value="Name"><span style="border:1px solid #ccc;border-radius:20px;padding:8px">Tag</span></div>',g:'<div style="display:flex;gap:8px;justify-content:center;align-items:center"><button style="'+B+'">Save</button><input style="padding:8px;border:1px solid #ccc;border-radius:6px;width:90px;font:inherit" value="Name"><span style="border:1px solid #ccc;border-radius:6px;padding:8px">Tag</span></div>'},
+{id:'accent',k:'do',c:'Colour',s:'research',w:'Deep',f:'Only applies once colour is allowed. Until then your greyscale rule wins.',t:'Use one accent colour, only for what needs attention.',i:''},
+{id:'delete',k:'do',c:'Principles',s:'research',w:'Deep',t:'Remove anything you cannot defend.',i:'AI adds things. Good interfaces come from taking them away.'},
+{id:'quiet',k:'do',c:'Principles',s:'research',w:'almonk',t:'Keep software quiet. It should not demand attention.',i:''}
+];
+const KEY='design-rules-builder-v1';
+let S={r:{},custom:[],show:'all',src:'all',nk:'dont',nc:'Components'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=()=>R.concat(S.custom);
+const st=r=>{const o=S.r[r.id]||{};return{d:o.d||(r.s==='research'?'open':'keep'),n:o.n||'',t:o.t??r.t,i:o.i??r.i,e:o.e||false}};
+const set=(id,k,v)=>{S.r[id]=Object.assign(S.r[id]||{},{[k]:v});save()};
+const seg=(el,opts,cur,on)=>{el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.v)}};
+const $=id=>document.getElementById(id);
+function card(r){
+const x=st(r),src=r.s==='notes'?'Your notes':r.s==='custom'?'Added here':'Research';
+return `<article class="card" data-d="${x.d}" data-id="${esc(r.id)}">
+<p class="rt">${esc(x.t)}</p>${x.i?`<p class="in">Instead: ${esc(x.i)}</p>`:''}
+<p class="src">${r.k==='do'?'Do':'Don’t'}. ${src}${r.w?', '+esc(r.w):''}.</p>
+${r.f?`<p class="flag">${esc(r.f)}</p>`:''}
+${r.b?`<div class="pair"><div><p class="cap">${r.k==='do'?'Without it':'Don’t'}</p><div class="stage"><div>${r.b}</div></div></div><div><p class="cap">${r.k==='do'?'With it':'Instead'}</p><div class="stage"><div>${r.g}</div></div></div></div>`:'<p class="none">No visual example for this rule.</p>'}
+<div class="acts"><span class="seg" data-a="d">${(r.k==='do'?[['keep','Require this'],['open','Undecided'],['drop','Don’t require']]:[['keep','Ban this'],['open','Undecided'],['drop','Allow this']]).map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${x.d===v}">${l}</button>`).join('')}</span>
+<button type="button" class="link" data-a="e">${x.e?'Done editing':'Edit wording'}</button>${r.s==='custom'?'<button type="button" class="link" data-a="rm">Remove</button>':''}</div>
+${x.e?`<div class="edit"><label for="t-${esc(r.id)}">Rule</label><textarea id="t-${esc(r.id)}" rows="2" data-a="t">${esc(x.t)}</textarea><label for="i-${esc(r.id)}">Instead</label><textarea id="i-${esc(r.id)}" rows="2" data-a="i">${esc(x.i)}</textarea></div>`:''}
+<div class="edit"><label for="n-${esc(r.id)}">Notes</label><textarea id="n-${esc(r.id)}" rows="${x.n?3:1}" data-a="n" placeholder="Thoughts for the discussion">${esc(x.n)}</textarea></div>
+</article>`}
+function md(){
+const kept=all().filter(r=>st(r).d==='keep'),line=r=>{const x=st(r);return `- ${x.t}${x.i?' '+x.i:''}`};
+const sect=k=>cats.map(c=>{const rs=kept.filter(r=>r.k===k&&r.c===c);return rs.length?`### ${c}\n${rs.map(line).join('\n')}\n`:''}).filter(Boolean).join('\n');
+const dn=sect('dont'),dos=sect('do'),open=kept.filter(r=>/___/.test(st(r).t+st(r).i)).length;
+return `---\nname: design-rules\ndescription: Rules for any user interface work. Use before you design, build, restyle or review a screen, page, component, prototype or front-end code, in any framework.\n---\n\n# Design rules\n\nFollow these rules in all interface work. A rule changes only when the user says so for this task.${open?`\n\nStatus: draft. ${open} rule${open>1?'s have':' has'} a blank (___) still to fill in.`:''}\n\n## Don'ts\n\n${dn||'None kept yet.\n'}\n## Do's\n\n${dos||'None kept yet.\n'}`}
+function render(){
+const a=all(),cnt=d=>a.filter(r=>st(r).d===d).length;
+$('tally').innerHTML=`<span>${cnt('keep')}</span> in the skill, <span>${cnt('drop')}</span> left out, <span>${cnt('open')}</span> undecided`;
+seg($('fShow'),[['all','All'],['open','Undecided'],['keep','In the skill'],['drop','Left out']],S.show,v=>{S.show=v;save();render()});
+seg($('fSrc'),[['all','All'],['notes','Your notes'],['research','Research'],['custom','Added']],S.src,v=>{S.src=v;save();render()});
+seg($('nKind'),[['dont','Don’t'],['do','Do']],S.nk,v=>{S.nk=v;save();render()});
+seg($('nCat'),cats.map(c=>[c,c]),S.nc,v=>{S.nc=v;save();render()});
+const vis=a.filter(r=>(S.show==='all'||st(r).d===S.show)&&(S.src==='all'||r.s===S.src));
+const html=['dont','do'].map(k=>cats.map(c=>{const rs=vis.filter(r=>r.k===k&&r.c===c);return rs.length?`<h2 class="cat">${k==='do'?'Do: ':''}${c}<small>${rs.length}</small></h2>${rs.map(card).join('')}`:''}).join('')).join('');
+$('list').innerHTML=html||'<p class="empty">No rules match these filters.</p>';
+$('md').textContent=md()}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),id=c.dataset.id,a=b.dataset.a||b.parentElement.dataset.a;
+if(a==='d'){set(id,'d',b.dataset.v);render()}
+else if(a==='e'){set(id,'e',!st(all().find(r=>r.id===id)).e);render()}
+else if(a==='rm'){S.custom=S.custom.filter(r=>r.id!==id);delete S.r[id];save();render()}});
+$('list').addEventListener('input',e=>{const t=e.target,a=t.dataset.a;if(!a)return;const id=t.closest('.card').dataset.id;set(id,a,t.value);
+if(a!=='n'){const r=all().find(r=>r.id===id),x=st(r),c=t.closest('.card');c.querySelector('.rt').textContent=x.t;const ins=c.querySelector('.in');if(ins)ins.textContent='Instead: '+x.i}
+$('md').textContent=md()});
+$('nAdd').onclick=()=>{const t=$('nText').value.trim();if(!t){$('nText').focus();return}
+const id='c'+Date.now();S.custom.push({id,k:S.nk,c:S.nc,s:'custom',t,i:$('nInst').value.trim()});S.r[id]={d:'keep'};$('nText').value='';$('nInst').value='';save();render();
+document.querySelector(`[data-id="${id}"]`)?.scrollIntoView({block:'center'})};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(md());b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('md'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Cmd+C'}setTimeout(()=>b.textContent='Copy',2000)};
+let armed=0;$('reset').onclick=()=>{const b=$('reset');if(!armed){armed=1;b.textContent='Click again to reset';setTimeout(()=>{armed=0;b.textContent='Reset'},3000);return}
+armed=0;b.textContent='Reset';S={r:{},custom:[],show:'all',src:'all',nk:'dont',nc:'Components'};save();render()};
+render();
+}
+</script>
+</body>
+</html>
