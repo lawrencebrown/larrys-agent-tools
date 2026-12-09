@@ -11,12 +11,23 @@ Follow these rules in all interface work. A rule changes only when the user says
 
 The first version should look like a strong wireframe: good bones, little decoration. The user then adds the look on purpose, step by step.
 
-- Before you build, list the decisions that shape the look, with your suggested default for each. Ask the user to confirm or change them. Typical decisions are the typeface, whether colour is allowed yet, and how to show categories such as status, priority and tags.
-- Ask once, in one message, at the start. Do not stop the build for each small choice. Pick the plain default and note it.
-- When people need to tell items apart at a glance (an urgent ticket from a normal one, an error from a success), do not leave them as the same grey text. Suggest the lightest fix that works, in this order: position and grouping, text shade and size, an icon from the project’s set, then colour once colour is allowed. Ask before you add colour or chips.
+### Stop and ask before you write any code
+
+Send the user one message with these questions. Give your suggested answer for each, so they can reply “yes to all”. Then wait for the answer.
+
+1. Typeface. Suggest one that suits the product, or the system font.
+2. Colour. Greyscale only for now, or can you use colours they give you?
+3. Categories. For each set of values people scan or filter by (such as status, priority and tags), how should they look: plain text, an icon from the project’s set, or chips? Say which you suggest and why.
+4. Standing out. Which items must people spot at a glance (such as urgent tickets or errors), and how should they stand out?
+5. Conflicts. Anything in the request that a rule below would ban but the content seems to need. Name the rule and ask whether to break it here.
+
+Ask once. Do not stop again for small choices: pick the plain default and note it. If nobody can answer (you are running unattended), use your suggested answers and list them when you finish.
+
+### While you build
+- When people need to tell items apart at a glance, do not leave them as the same grey text. Use what the user chose in question 4. If they chose nothing, use the lightest fix that works, in this order: position and grouping, text shade and size, then an icon from the project’s set.
 - Build only what the user asked for. Do not add pages, navigation items, “coming soon” items, features, stats or sections nobody asked for. If something seems missing, list it as a suggestion when you finish.
-- Write your design decisions in a short `DESIGN.md` in the project: typeface, type scale, text greys, spacing scale, corner radius and breakpoints. Follow it on every screen.
-- Before you say you are done, click through every screen at phone, tablet and desktop widths. Check that every button and link does something, and fix what is broken.
+- Write your design decisions and the user’s answers in a short `DESIGN.md` in the project: typeface, type scale, text greys, spacing scale, corner radius, breakpoints, and how categories look. Follow it on every screen.
+- When you finish, work through “Before you finish” at the end of this file.
 
 ## Don'ts
 
@@ -57,7 +68,7 @@ The first version should look like a strong wireframe: good bones, little decora
 - Do not put a scroll area inside another scroll area. Let the page scroll once.
 
 ### Components
-- Do not add chips or pills. Write the values as plain text.
+- Do not add chips or pills unless the user said yes to them (question 3). Until then, write the values as plain text.
 - Do not use a triangle toggle arrow to hide content, forms or controls. Show the content. If it must be hidden, use a plain text button that says what it shows.
 - Do not draw a horizontal line beside a label, title or header. Let space separate the sections.
 - Do not use the browser’s native select dropdown or its default arrow. Use a styled dropdown, like the shadcn Select (ui.shadcn.com/docs/components/base/select): a button that shows the current value with a small chevron from the project’s icon set, opening a floating list of options with a check beside the selected one. Build it on an accessible headless library (such as Base UI, Radix or React Aria) so the keyboard and screen readers work. Do not build the behaviour from scratch.
@@ -112,3 +123,15 @@ The first version should look like a strong wireframe: good bones, little decora
 ### Principles
 - Remove anything you cannot defend. AI adds things. Good interfaces come from taking them away.
 - Keep software quiet. It should not demand attention.
+
+## Before you finish
+
+Do every step. Fix what fails before you say you are done.
+
+1. Run the design checker on every screen, at 1280px wide and again at 375px wide. Get it from https://raw.githubusercontent.com/lawrencebrown/larrys-agent-tools/main/tools/design-check/design-check.js and run it in the page (the browser console, your browser tool, or Playwright’s `page.evaluate`). First set `window.DESIGN_CHECK_OPTIONS` to match your `DESIGN.md`, for example `{ sizes: [12, 14, 16, 20, 24], colour: false, chips: false }`. Fix every problem it lists, or tell the user why one should stay.
+2. Look at every screen at 375px, 768px and 1280px. On a phone the sidebar is a menu and a list with a detail panel becomes two steps. Nothing is squeezed or scrolls sideways.
+3. Check that every list is in the expected order, usually newest first.
+4. Click every button and link. Each one does something.
+5. Check that the items the user wanted to stand out (question 4) do stand out.
+6. Check that `DESIGN.md` exists and matches what you built.
+7. Tell the user what you checked, and list any default you chose without asking.
