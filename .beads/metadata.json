@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "larrys_agent_tools",
+  "project_id": "c0257793-3da5-4195-aa24-331afdd25af5"
+}
