@@ -2,8 +2,9 @@
 """find-corrections: list messages where the user corrected an agent.
 
 Reads Claude Code logs (~/.claude/projects) and Codex logs (~/.codex/sessions,
-~/.codex/archived_sessions) on this Mac. It only reads; it changes nothing and
-sends nothing anywhere.
+~/.codex/archived_sessions) on this Mac. Older Codex logs are compressed
+(.jsonl.zst); reading them needs the zstd command (brew install zstd). It only
+reads; it changes nothing and sends nothing anywhere.
 
   python3 find-corrections.py                      # last 30 days, all projects
   python3 find-corrections.py --project echo       # folder name contains "echo"
@@ -13,7 +14,19 @@ By default it prints only messages with strong correction phrases
 ("you keep", "I said", "why did you", "instead of"...). --all also prints weaker
 matches ("no", "don't", "actually"...), which include many false hits.
 """
-import argparse, datetime, glob, json, os, re
+import argparse, datetime, glob, json, os, re, shutil, subprocess
+
+
+def lines(f):
+    """Yield the lines of a log. Codex compresses older logs as .jsonl.zst."""
+    if f.endswith('.zst'):
+        if not shutil.which('zstd'):
+            return
+        p = subprocess.Popen(['zstd', '-dcq', f], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='ignore')
+        yield from p.stdout
+        p.wait()
+    else:
+        yield from open(f, errors='ignore')
 
 STRONG = re.compile(r"you keep|i told you|i said|i asked|why did you|why are you|not what i|that'?s not|you didn'?t|should have|shouldn'?t have|instead of|keeps? (using|doing|adding|asking)|every time|again\b|from now on|going forward|in future|stop (doing|using|adding|asking)|please don'?t|not (apple )?native|too much|too many", re.I)
 WEAK = re.compile(r"\b(no[,.!]|nope|don'?t|do not|wrong|actually|rather than|never|always|confus|undo|revert|remember)\b", re.I)
@@ -36,9 +49,9 @@ def user_texts(home):
                 c = ' '.join(x.get('text', '') for x in c if isinstance(x, dict) and x.get('type') == 'text')
             if isinstance(c, str):
                 yield 'claude', d.get('timestamp', ''), d.get('cwd') or '', f, c
-    for f in glob.glob(f'{home}/.codex/sessions/**/*.jsonl', recursive=True) + glob.glob(f'{home}/.codex/archived_sessions/**/*.jsonl', recursive=True):
+    for f in glob.glob(f'{home}/.codex/sessions/**/*.jsonl*', recursive=True) + glob.glob(f'{home}/.codex/archived_sessions/**/*.jsonl*', recursive=True):
         cwd = ''
-        for line in open(f, errors='ignore'):
+        for line in lines(f):
             if '"session_meta"' in line[:200]:
                 try:
                     cwd = json.loads(line)['payload'].get('cwd', '')
