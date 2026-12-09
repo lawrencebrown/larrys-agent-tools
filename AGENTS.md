@@ -6,6 +6,9 @@ Before any interface work (designing, building, restyling or reviewing a screen,
 ## Learning from corrections
 When the user asks you to learn from a session or to save what they corrected, or at the end of a session in which they corrected you twice or more, read `skills/learn-from-corrections/SKILL.md` and follow it.
 
+## Design panel
+When the user asks for the design panel or a review of the running product, or pastes a prompt that names a file in `.design/handoff/`, read `skills/design-panel/SKILL.md` and follow it.
+
 ## Task tracking with Beads
 Use Beads (`bd`) to track all work. Do not use Markdown TODO lists or other trackers.
 

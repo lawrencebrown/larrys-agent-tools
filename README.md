@@ -11,9 +11,11 @@ A baseline set of prompts, skills, and tools for working with coding agents.
 | `prompts/` | Reusable prompts. |
 | `skills/` | One folder for each skill. Each folder has a `SKILL.md` file. |
 | `skills/design-rules/` | Rules for all interface work, so a first version has good bones and no AI design slop. |
+| `skills/design-panel/` | Adds a review panel to the running product and acts on the notes it hands back. |
 | `skills/learn-from-corrections/` | Turns the corrections you give agents into lasting rules, in the one place the next agent will read them. |
 | `tools/` | Scripts and small tools. |
 | `tools/design-check/` | Checks a page in the browser against the design rules. |
+| `tools/design-panel/` | A review panel for the running product. Click what is wrong, write a note, and hand all notes to any agent in one prompt. |
 | `tools/find-corrections/` | Lists messages in your Claude Code and Codex chats where you corrected an agent. |
 
 ## How to use it
