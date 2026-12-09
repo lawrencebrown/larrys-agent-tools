@@ -49,7 +49,7 @@ Use Beads (`bd`) to track all work. Do not use Markdown TODO lists or other trac
 - 4: Backlog.
 
 ## Board viewer (build once, when the user asks)
-Build a read-only web app for the Beads issues in this repo. Make it look and feel like Linear. Do not copy the Linear name, logo, or icons. Draw your own icons. Create a Beads issue for this work before you start. Close it when the viewer works.
+Build a read-only web app for the Beads issues in this repo. Make it feel like Linear: fast, compact and keyboard-first. Do not copy the Linear name, logo, icons or colours. Follow `skills/design-rules/SKILL.md`. Where this spec and the skill disagree, the skill wins. Create a Beads issue for this work before you start. Close it when the viewer works.
 
 ### Data
 - Get data from `bd list --json` and `bd show <id> --json`. Do not read the `.beads/` files directly.
@@ -58,27 +58,29 @@ Build a read-only web app for the Beads issues in this repo. Make it look and fe
 - Bind the server to localhost only.
 
 ### Views
-- **List view (default)**: Group issues by status. Each group has a header with a name and a count. A user can collapse each group.
+- **List view (default)**: Group issues by status. Each group has a header with a name and a count. Click a group header to collapse or expand it. Do not use a triangle arrow.
 - **Board view**: One column for each status. Cards use the same data as the list view.
-- A toggle at the top switches between the two views.
+- A two-option segmented control at the top switches between the two views.
 - Open each issue in a side panel. The panel shows the description, dependencies, and status history. Do not use a full page or a modal.
 
 ### Issue row and card
 - Show these items in this order: priority icon, id, status icon, title, labels, type.
-- Draw the status icon as a circle. Use an empty circle for open, a half-filled circle for in progress, and a circle with a check for closed. Use a distinct icon for blocked.
-- Draw the priority icon as small bars. Use a distinct icon for priority 0.
-- Show the id in a monospace font and in a muted color.
-- Show labels as small pills with a muted background.
-- Show a small link icon with a count when the issue has dependencies.
+- Take every icon from one existing icon set, such as Lucide. Do not draw icons. Do not put icons in a box or border.
+- Status icons: pick the closest icons in the set for open, in progress, blocked and closed, for example an empty circle, a dashed or half circle, a circle with a cross line, and a circle with a check.
+- Priority icons: use the set's signal-strength icons for priorities 1 to 4, and a distinct alert icon for priority 0.
+- Show the id in the same sans-serif as the rest, in a lighter grey.
+- Show labels as plain text, separated by commas, in a lighter grey. Do not use pills.
+- Show a link icon with a count when the issue has dependencies.
 
 ### Look
-- Use a dark theme as the default. Add a light theme and a toggle. Follow the system setting at first load.
-- Use the Inter font. If it is not available, use the system sans-serif font.
-- Use 13px for body text, tight line spacing, and compact rows (about 36px tall).
-- Use a near-black background, not pure black. Use thin, low-contrast borders. Do not use heavy shadows.
-- Use one accent color (a muted purple or blue). Use it only for focus, selection, and active controls.
+- Use a light theme by default. Add a dark theme and a toggle. Save the choice.
+- Use greyscale only. Show focus, selection and active controls with darker greys and light grey backgrounds, not a colour.
+- Use the system sans-serif font. Use regular weight only. Show hierarchy with size and shades of grey.
+- Use a short type scale with 13px body text, tight line spacing, and compact rows (about 36px tall).
+- Use thin, low-contrast borders. Do not use heavy shadows, gradients or glass effects.
+- Work out nested corner radii as the outer radius minus the padding between them.
 - Show a subtle highlight on row hover and a stronger highlight on the selected row.
-- Use 100 to 150 ms transitions. Do not use bouncing or large movements.
+- Use 100 to 150 ms transitions, only on hover, selection and the side panel. Do not fade in content.
 - Do not let the layout shift when data loads or refreshes.
 
 ### Keyboard
@@ -90,12 +92,12 @@ Build a read-only web app for the Beads issues in this repo. Make it look and fe
 
 ### Filters and display
 - Add a filter bar at the top. It filters by status, priority, type, and label.
-- Show active filters as removable pills.
-- Add a display menu to choose the grouping (status, priority, type) and the sort order.
+- Show each active filter as plain text, such as "Status is open", with an icon-only remove button. Do not use pills.
+- Add a display menu to choose the grouping (status, priority, type) and the sort order. Use styled dropdowns, not native selects.
 - Save the view, theme, filters, and display options in `localStorage`.
 
 ### Quality checks
-- Show an empty state when no issues match. Show an error state when `bd` fails.
+- Show an empty state when no issues match. Show an error state when `bd` fails. Keep each to one short line.
 - Make all controls reachable with the keyboard. Use visible focus rings.
 - Make sure text contrast meets WCAG AA in both themes.
 - Make the layout work at 1280px wide and at a narrow tablet width.
